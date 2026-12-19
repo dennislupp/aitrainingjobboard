@@ -18,15 +18,9 @@ Total cost: your domain renewal (about $16/year after the first year). GitHub an
 
 ---
 
-## Step 1 – Set up your email address (5 min)
+## Step 1 – (Optional) Add a line about yourself
 
-The site lists **hello@aitrainingjobboard.com**. Namecheap forwards it to your normal inbox for free:
-
-1. In Namecheap go to **Domain List → Manage** next to aitrainingjobboard.com.
-2. Open the **Redirect Email** section (it may be called Email Forwarding) and add: alias `hello` → your personal email.
-3. Do this **after** Step 5 if you move the domain to Cloudflare, because Cloudflare will then handle it instead: in Cloudflare, open your domain → **Email → Email Routing** and add the same forwarding there.
-
-Optional: add one or two sentences about yourself to `site/about.html` under the first paragraph. Visitors trust a real person more than a faceless site.
+Add one or two sentences about yourself to `site/about.html` under the first paragraph. Visitors trust a real person more than a faceless site.
 
 ## Step 2 – Put the files on GitHub (10 min)
 
@@ -84,7 +78,6 @@ Your referral links are at the top of `scripts/refresh_jobs.py` (Mercor, Micro1 
 
 ## Before you launch, double-check
 
-- [ ] Email forwarding works (send a test to hello@aitrainingjobboard.com)
 - [ ] The jobs load on your `.pages.dev` address, on a phone too
 - [ ] A few Apply buttons open the right Mercor, Micro1 and Terac pages
 - [ ] You've read each platform's referral terms (Mercor, Micro1 and Terac all ban misleading claims and spam)
