@@ -22,10 +22,13 @@ jobs:
         # Exit code 2 means one platform kept yesterday's listings; still save the rest.
         run: python3 scripts/refresh_jobs.py || [ $? -eq 2 ]
 
+      - name: Rebuild guide pages, sitemap and FAQ
+        run: python3 scripts/build_pages.py
+
       - name: Save changes
         run: |
           git config user.name "jobs-bot"
           git config user.email "jobs-bot@users.noreply.github.com"
-          git add site/jobs.json
+          git add site/
           git diff --cached --quiet || git commit -m "Update job listings $(date -u +%Y-%m-%d)"
           git push

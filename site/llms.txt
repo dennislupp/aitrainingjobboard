@@ -1,0 +1,19 @@
+# AI Training Job Board
+
+> AI Training Job Board (https://aitrainingjobboard.com) is an independent, daily-updated job board for remote AI training work. It lists 832 open roles from Mercor, Micro1 and Terac, with pay rates, fields and eligibility. Last updated December 19, 2026.
+
+Key facts (as of December 19, 2026):
+- Mercor: 378 open roles; hourly roles pay $40–$470/hr; pays weekly via Stripe or Wise.
+- Micro1: 398 open roles; hourly roles pay $20–$400/hr; pays twice a month; AI interviewer named Zara.
+- Terac: 56 open opportunities, including short paid studies and hourly AI training projects; pays after approved submissions.
+- Apply links are referral links; the site is not affiliated with any platform.
+
+## Pages
+- [All AI training jobs](https://aitrainingjobboard.com/): searchable list of every open role
+- [Mercor jobs](https://aitrainingjobboard.com/mercor-jobs/): all open Mercor roles, pay by field
+- [Micro1 jobs](https://aitrainingjobboard.com/micro1-jobs/): all open Micro1 roles, pay by field
+- [Terac jobs](https://aitrainingjobboard.com/terac-jobs/): all open Terac opportunities
+- [Is Mercor legit?](https://aitrainingjobboard.com/is-mercor-legit/): funding, payments, pros and cons
+- [Is Micro1 legit?](https://aitrainingjobboard.com/is-micro1-legit/): funding, payments, pros and cons
+- [Mercor interview guide](https://aitrainingjobboard.com/mercor-interview/): how the AI interview works and how to pass
+- [Referral disclosure](https://aitrainingjobboard.com/disclosure.html)

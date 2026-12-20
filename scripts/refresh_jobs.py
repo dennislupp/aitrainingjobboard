@@ -185,6 +185,9 @@ def parse_micro1(items):
         full_time = x.get("engagement_type") == "full-time"
         if f == "hourly" and hi > 1000:      # a salary filed as an hourly rate
             f, full_time = "yearly", True
+        # Staff roles sometimes carry a salary code in the hourly field (e.g. 7-8); show "See listing"
+        if f == "hourly" and hi <= 10 and not re.search(r"video|record|gravador|data entry|annotat|latam", title, re.I):
+            lo, hi, f = 0, 0, "varies"
         loc, lk = micro1_location(title)
         if x.get("location_type") == "hybrid":
             loc = "Hybrid"
