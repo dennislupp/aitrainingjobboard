@@ -135,6 +135,7 @@ def parse_mercor(html):
             "l": loc, "lk": lk, "p": (x.get("postedAt") or "")[:10], "n": is_new(x.get("postedAt") or ""),
             "d": first_sentence(x.get("description")), "co": "Mercor",
             "hm": x.get("recentCandidatesCount") or 0, "sl": x.get("remainingSlots") or 0,
+            **({"e": e} if e else {}),  # eligible country codes (ISO3), used by the country pages
         })
     return out
 

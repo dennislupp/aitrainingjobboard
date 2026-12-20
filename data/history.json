@@ -1,0 +1,71 @@
+[
+ {
+  "date": "2026-12-20",
+  "n": 832,
+  "by": {
+   "Mercor": 378,
+   "Micro1": 398,
+   "Terac": 56
+  },
+  "new": 0,
+  "med": 100,
+  "fields": {
+   "Finance": {
+    "n": 58,
+    "med": 100.0
+   },
+   "Engineering": {
+    "n": 64,
+    "med": 100.0
+   },
+   "Other": {
+    "n": 36,
+    "med": 80.0
+   },
+   "Data": {
+    "n": 24,
+    "med": 97.5
+   },
+   "Legal": {
+    "n": 70,
+    "med": 140
+   },
+   "Business": {
+    "n": 74,
+    "med": 82.5
+   },
+   "Creative": {
+    "n": 36,
+    "med": 65.0
+   },
+   "Languages & Audio": {
+    "n": 105,
+    "med": 40.0
+   },
+   "Healthcare": {
+    "n": 122,
+    "med": 115
+   },
+   "Science": {
+    "n": 54,
+    "med": 115
+   },
+   "Software": {
+    "n": 94,
+    "med": 120.0
+   },
+   "Video & Data Collection": {
+    "n": 18,
+    "med": 15.0
+   },
+   "Generalist": {
+    "n": 16,
+    "med": 45
+   },
+   "Military & Government": {
+    "n": 61,
+    "med": 170
+   }
+  }
+ }
+]

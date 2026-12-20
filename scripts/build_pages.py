@@ -2,8 +2,8 @@
 """
 Builds the SEO pages from site/jobs.json:
   /mercor-jobs/  /micro1-jobs/  /terac-jobs/
-  /is-mercor-legit/  /is-micro1-legit/  /mercor-interview/
-plus sitemap.xml and llms.txt.
+  /is-mercor-legit/  /is-micro1-legit/  /is-terac-legit/  /mercor-interview/
+plus the pages in build_extra.py (pay report, countries, professions), sitemap.xml and llms.txt.
 
 Run after refresh_jobs.py:  python3 scripts/build_pages.py
 Standard library only. Pages are plain HTML (no JavaScript needed),
@@ -116,9 +116,13 @@ def strip_tags(s):
     return re.sub(r"<[^>]+>", "", s)
 
 
-def schema(page_url, title, desc, updated, faqs=None, crumbs=None, article=False, itemlist=None):
+ORG = {"@type": "Organization", "@id": f"{DOMAIN}/#org", "name": BRAND, "url": f"{DOMAIN}/",
+       "logo": {"@type": "ImageObject", "url": f"{DOMAIN}/logo-512.png", "width": 512, "height": 512}}
+
+
+def schema(page_url, title, desc, updated, faqs=None, crumbs=None, article=False, itemlist=None, extra_graph=None):
     graph = [
-        {"@type": "Organization", "@id": f"{DOMAIN}/#org", "name": BRAND, "url": f"{DOMAIN}/"},
+        ORG,
         {"@type": "WebSite", "@id": f"{DOMAIN}/#site", "name": BRAND, "url": f"{DOMAIN}/", "publisher": {"@id": f"{DOMAIN}/#org"}},
         {"@type": "Article" if article else "WebPage", "@id": page_url + "#page", "url": page_url,
          "headline" if article else "name": title, "description": desc, "dateModified": updated,
@@ -135,6 +139,7 @@ def schema(page_url, title, desc, updated, faqs=None, crumbs=None, article=False
     if itemlist:
         graph.append({"@type": "ItemList", "name": itemlist[0], "itemListElement": [
             {"@type": "ListItem", "position": i + 1, "name": n} for i, n in enumerate(itemlist[1])]})
+    graph += extra_graph or []
     return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph},
                                                               ensure_ascii=False) + "</script>"
 
@@ -149,7 +154,7 @@ a{color:var(--acc)}
 header{background:var(--band);color:#fff}
 nav{display:flex;align-items:center;gap:20px;min-height:64px;flex-wrap:wrap}
 .logo{font:800 20px "Red Hat Display",sans-serif;color:#fff;text-decoration:none;display:flex;gap:10px;align-items:center}
-.logo i{width:28px;height:28px;border-radius:8px;background:var(--acc);display:grid;place-items:center;font-style:normal;font-size:14px}
+.logo .mk{flex:none}
 nav .links{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}nav .links a{color:#fff;opacity:.85;text-decoration:none;font-size:15px}
 .crumbs{font-size:14px;opacity:.75;padding-top:18px}.crumbs a{color:#fff}
 .hero{padding:14px 0 40px}.hero h1{font-size:clamp(30px,5vw,46px);font-weight:800}
@@ -180,10 +185,26 @@ pre,.scroll{overflow-x:auto}
 LABELS_JS = """<script>for(const t of document.querySelectorAll('.stack')){const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent);for(const r of t.querySelectorAll('tbody tr'))[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||'')}</script>"""
 
 NAV_LINKS = [("/#jobs", "All jobs"), ("/mercor-jobs/", "Mercor"), ("/micro1-jobs/", "Micro1"),
-             ("/terac-jobs/", "Terac"), ("/mercor-interview/", "Interview guide")]
+             ("/terac-jobs/", "Terac"), ("/ai-training-jobs-pay-report/", "Pay report"), ("/mercor-interview/", "Interview guide")]
+
+LOGO = ('<svg class="mk" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#e0115f"/>'
+        '<path d="M15 34 26 45 44 24" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>'
+        '<path d="M51 7c.7 3.4 1.6 4.3 5 5-3.4.7-4.3 1.6-5 5-.7-3.4-1.6-4.3-5-5 3.4-.7 4.3-1.6 5-5z" fill="#fff"/></svg>')
+ICONS = ('<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">'
+         '<link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#0b1f4b">'
+         f'<meta property="og:image" content="{DOMAIN}/og-image.png"><meta property="og:image:width" content="1200">'
+         '<meta property="og:image:height" content="630"><meta property="og:image:alt" content="AI Training Job Board: remote AI training jobs, updated daily">'
+         '<meta name="twitter:card" content="summary_large_image">')
+# Public Telegram channel link, e.g. "https://t.me/yourchannel". Leave empty to hide the link.
+TELEGRAM = ""
+TG_LINK = f'<a href="{TELEGRAM}" rel="noopener">Telegram job alerts</a>' if TELEGRAM else ""
+RELATED = [("/", "All AI training jobs"), ("/ai-training-jobs-pay-report/", "Pay report"), ("/ai-training-jobs-by-country/", "Jobs by country"),
+           ("/ai-training-jobs-by-profession/", "Jobs by profession"), ("/mercor-jobs/", "Mercor jobs"), ("/micro1-jobs/", "Micro1 jobs"),
+           ("/terac-jobs/", "Terac jobs"), ("/is-mercor-legit/", "Is Mercor legit?"), ("/is-micro1-legit/", "Is Micro1 legit?"),
+           ("/is-terac-legit/", "Is Terac legit?"), ("/mercor-interview/", "Mercor interview guide")]
 
 
-def page(slug, title, desc, h1, intro, updated, body, faqs=None, crumbs=None, article=False, itemlist=None):
+def page(slug, title, desc, h1, intro, updated, body, faqs=None, crumbs=None, article=False, itemlist=None, extra_graph=None):
     url = f"{DOMAIN}/{slug}/"
     crumbs = crumbs or [("Home", f"{DOMAIN}/"), (h1.split(":")[0], url)]
     nav = "".join(f'<a href="{u}">{e(t)}</a>' for u, t in NAV_LINKS)
@@ -201,15 +222,15 @@ def page(slug, title, desc, h1, intro, updated, body, faqs=None, crumbs=None, ar
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{url}">
 <meta property="og:site_name" content="{BRAND}">
-<meta name="twitter:card" content="summary">
+{ICONS}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
 <style>{CSS}</style>
-{schema(url, h1, desc, updated, faqs, crumbs, article, itemlist)}
+{schema(url, h1, desc, updated, faqs, crumbs, article, itemlist, extra_graph)}
 </head>
 <body>
 <header><div class="wrap">
-<nav><a class="logo" href="/"><i>A</i>{BRAND}</a><div class="links">{nav}</div></nav>
+<nav><a class="logo" href="/">{LOGO}{BRAND}</a><div class="links">{nav}</div></nav>
 <div class="crumbs">{crumb_html}</div>
 <div class="hero"><h1>{e(h1)}</h1><p>{intro}</p><div class="upd">Updated <time datetime="{updated}">{human_date(updated)}</time></div></div>
 </div></header>
@@ -217,10 +238,10 @@ def page(slug, title, desc, h1, intro, updated, body, faqs=None, crumbs=None, ar
 {body}
 {('<h2>Frequently asked questions</h2>' + faq_html(faqs)) if faqs else ''}
 <h2>Related guides</h2>
-<div class="related"><a href="/">All AI training jobs</a><a href="/mercor-jobs/">Mercor jobs</a><a href="/micro1-jobs/">Micro1 jobs</a><a href="/terac-jobs/">Terac jobs</a><a href="/is-mercor-legit/">Is Mercor legit?</a><a href="/is-micro1-legit/">Is Micro1 legit?</a><a href="/is-terac-legit/">Is Terac legit?</a><a href="/mercor-interview/">Mercor interview guide</a></div>
+<div class="related">{"".join(f'<a href="{u}">{e(t)}</a>' for u, t in RELATED if u != f"/{slug}/")}</div>
 <p class="note" style="margin-top:28px">Apply buttons on this page are referral links. If you join a platform through one and do paid work, the platform may pay us a reward. It costs you nothing and doesn't change your pay. {BRAND} is independent and not affiliated with any platform listed. Pay rates are shown as each platform lists them and can change. <a href="/disclosure.html">How we earn</a>.</p>
 </div></main>
-<footer><div class="wrap"><span>© 2026 {BRAND}</span><a href="/about.html">About</a><a href="/disclosure.html">Referral disclosure</a><a href="/privacy.html">Privacy</a></div></footer>
+<footer><div class="wrap"><span>© 2026 {BRAND}</span><a href="/ai-training-jobs-pay-report/">Pay report</a><a href="/ai-training-jobs-by-country/">By country</a><a href="/ai-training-jobs-by-profession/">By profession</a>{TG_LINK}<a href="/about.html">About</a><a href="/disclosure.html">Referral disclosure</a><a href="/privacy.html">Privacy</a></div></footer>
 {LABELS_JS}
 </body>
 </html>
@@ -271,7 +292,9 @@ def platform_page(name, slug, jobs, updated, extra_intro, about_html, apply_note
 
 
 def build():
+    import build_extra as X
     jobs, updated = load()
+    hist = X.track(jobs, updated)
     by = {p: [j for j in jobs if j["co"] == p] for p in ("Mercor", "Micro1", "Terac")}
     sm = stats(by["Mercor"]); s1 = stats(by["Micro1"]); st = stats(by["Terac"])
     urls = []
@@ -492,6 +515,8 @@ def build():
                      "Mercor Interview Guide", "Everything to know about Mercor's AI video interview, from setup to the mistakes that cost people the job.",
                      updated, body, iv_faqs, article=True))
 
+    xurls, xlinks = X.build_extra(jobs, updated, hist)
+    urls += xurls
     # ---------------- sitemap + llms.txt
     allurls = [f"{DOMAIN}/"] + urls + [f"{DOMAIN}/about.html", f"{DOMAIN}/disclosure.html", f"{DOMAIN}/privacy.html"]
     with open(os.path.join(SITE, "sitemap.xml"), "w", encoding="utf-8") as fh:
@@ -519,6 +544,9 @@ Key facts (as of {human_date(updated)}):
 - [Is Micro1 legit?]({DOMAIN}/is-micro1-legit/): funding, payments, pros and cons
 - [Is Terac legit?]({DOMAIN}/is-terac-legit/): payouts, withdrawal limits, pros and cons
 - [Mercor interview guide]({DOMAIN}/mercor-interview/): how the AI interview works and how to pass
+- [AI training jobs pay report]({DOMAIN}/ai-training-jobs-pay-report/): original daily data on pay by field and platform, with CSV
+- [AI training jobs by country]({DOMAIN}/ai-training-jobs-by-country/): {", ".join(c for c, *_ in xlinks["countries"])}
+- [AI training jobs by profession]({DOMAIN}/ai-training-jobs-by-profession/): {", ".join(p for p, *_ in xlinks["professions"])}
 - [Referral disclosure]({DOMAIN}/disclosure.html)
 """
     with open(os.path.join(SITE, "llms.txt"), "w", encoding="utf-8") as fh:
@@ -560,7 +588,7 @@ def update_home(jobs, updated, by):
     faq_block = "".join(f'<div class="qa"><h3>{e(q)}</h3><p>{a}</p></div>' for q, a in faqs)
     faq_block += f'<p class="note" style="font-size:14px;color:var(--mute)">Figures from today\'s listings, updated {human_date(updated)}.</p>'
     graph = [
-        {"@type": "Organization", "@id": f"{DOMAIN}/#org", "name": BRAND, "url": f"{DOMAIN}/"},
+        ORG,
         {"@type": "WebSite", "@id": f"{DOMAIN}/#site", "name": BRAND, "url": f"{DOMAIN}/", "publisher": {"@id": f"{DOMAIN}/#org"},
          "description": "Daily-updated job board for remote AI training jobs from Mercor, Micro1 and Terac."},
         {"@type": "CollectionPage", "@id": f"{DOMAIN}/#page", "url": f"{DOMAIN}/", "name": "AI Training Jobs, Updated Daily",

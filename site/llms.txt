@@ -1,8 +1,8 @@
 # AI Training Job Board
 
-> AI Training Job Board (https://aitrainingjobboard.com) is an independent, daily-updated job board for remote AI training work. It lists 832 open roles from Mercor, Micro1 and Terac, with pay rates, fields and eligibility. Last updated December 19, 2026.
+> AI Training Job Board (https://aitrainingjobboard.com) is an independent, daily-updated job board for remote AI training work. It lists 832 open roles from Mercor, Micro1 and Terac, with pay rates, fields and eligibility. Last updated December 20, 2026.
 
-Key facts (as of December 19, 2026):
+Key facts (as of December 20, 2026):
 - Mercor: 378 open roles; hourly roles pay $40–$470/hr; pays weekly via Stripe or Wise.
 - Micro1: 398 open roles; hourly roles pay $20–$400/hr; pays twice a month; AI interviewer named Zara.
 - Terac: 56 open opportunities, including short paid studies and hourly AI training projects; pays after approved submissions.
@@ -17,4 +17,7 @@ Key facts (as of December 19, 2026):
 - [Is Micro1 legit?](https://aitrainingjobboard.com/is-micro1-legit/): funding, payments, pros and cons
 - [Is Terac legit?](https://aitrainingjobboard.com/is-terac-legit/): payouts, withdrawal limits, pros and cons
 - [Mercor interview guide](https://aitrainingjobboard.com/mercor-interview/): how the AI interview works and how to pass
+- [AI training jobs pay report](https://aitrainingjobboard.com/ai-training-jobs-pay-report/): original daily data on pay by field and platform, with CSV
+- [AI training jobs by country](https://aitrainingjobboard.com/ai-training-jobs-by-country/): The US, The UK, Canada, India, The Philippines, Nigeria, Kenya, Pakistan, Brazil, South Africa
+- [AI training jobs by profession](https://aitrainingjobboard.com/ai-training-jobs-by-profession/): Nurses, Doctors, Lawyers, Software Engineers, Teachers, Accountants and Finance Pros, Writers, Translators and Bilingual Speakers
 - [Referral disclosure](https://aitrainingjobboard.com/disclosure.html)
