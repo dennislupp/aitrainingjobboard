@@ -217,7 +217,7 @@ def page(slug, title, desc, h1, intro, updated, body, faqs=None, crumbs=None, ar
 {body}
 {('<h2>Frequently asked questions</h2>' + faq_html(faqs)) if faqs else ''}
 <h2>Related guides</h2>
-<div class="related"><a href="/">All AI training jobs</a><a href="/mercor-jobs/">Mercor jobs</a><a href="/micro1-jobs/">Micro1 jobs</a><a href="/terac-jobs/">Terac jobs</a><a href="/is-mercor-legit/">Is Mercor legit?</a><a href="/is-micro1-legit/">Is Micro1 legit?</a><a href="/mercor-interview/">Mercor interview guide</a></div>
+<div class="related"><a href="/">All AI training jobs</a><a href="/mercor-jobs/">Mercor jobs</a><a href="/micro1-jobs/">Micro1 jobs</a><a href="/terac-jobs/">Terac jobs</a><a href="/is-mercor-legit/">Is Mercor legit?</a><a href="/is-micro1-legit/">Is Micro1 legit?</a><a href="/is-terac-legit/">Is Terac legit?</a><a href="/mercor-interview/">Mercor interview guide</a></div>
 <p class="note" style="margin-top:28px">Apply buttons on this page are referral links. If you join a platform through one and do paid work, the platform may pay us a reward. It costs you nothing and doesn't change your pay. {BRAND} is independent and not affiliated with any platform listed. Pay rates are shown as each platform lists them and can change. <a href="/disclosure.html">How we earn</a>.</p>
 </div></main>
 <footer><div class="wrap"><span>© 2026 {BRAND}</span><a href="/about.html">About</a><a href="/disclosure.html">Referral disclosure</a><a href="/privacy.html">Privacy</a></div></footer>
@@ -325,11 +325,11 @@ def build():
         "Every open Terac opportunity: paid AI training projects, expert interviews and short research studies.",
         "<p>Terac is a San Francisco expert network that connects verified professionals with paid work from AI labs and research companies. "
         "Opportunities include hourly AI training projects and short paid interviews or surveys, often 15–30 minutes. Terac verifies every "
-        "expert's identity, and is backed by investors including Emergence and SignalFire.</p>",
+        "expert's identity, and is backed by investors including Emergence and SignalFire. <a href=\"/is-terac-legit/\">Is Terac legit?</a></p>",
         "<ol><li>Sign up for Terac with LinkedIn, Google or your resume.</li><li>Answer a short screening for the opportunity you want.</li>"
         "<li>Complete the study or task.</li><li>Get paid after your submission is approved, then withdraw your balance.</li></ol>",
         [("Is Terac legit?", "Terac is a real San Francisco company backed by venture investors, and it pays experts after their work is approved. "
-          "Short studies pay a fixed amount; projects pay hourly. Many studies only take people who match a specific profile."),
+          "Short studies pay a fixed amount; projects pay hourly. Full answer: <a href=\"/is-terac-legit/\">Is Terac legit?</a>"),
          ("How does Terac pay?", "Terac pays after your submission is approved. Money goes to your Terac balance, which you withdraw to your bank "
           "or other payout method. Terac verifies your identity before your first withdrawal."),
          ("What kind of work does Terac have?", "Terac has two kinds of work: hourly AI training and evaluation projects for experts, and short "
@@ -414,6 +414,49 @@ def build():
                      "Is Micro1 Legit?", "A straight answer, with how Micro1 pays, who's behind it, and what to know before the Zara interview.",
                      updated, body, m1_faqs, article=True))
 
+
+    # ---------------- Is Terac legit?
+    tr_faqs = [
+        ("Is Terac a scam?", "No. Terac is a real San Francisco company backed by venture investors including Emergence and SignalFire. "
+         "It pays experts after their work is approved. Real Terac work never requires you to pay anything to join."),
+        ("How long does Terac take to pay?", "One-time studies are added to your Terac balance shortly after your submission is approved. "
+         "Hourly projects pay on each project's own schedule. Standard bank withdrawals usually arrive in 1 to 3 business days."),
+        ("What is the minimum withdrawal on Terac?", "The minimum withdrawal is $12.50, and earnings from several studies add up toward it. "
+         "Moving money to your payout balance is free; bank withdrawals can carry a small fee, shown before you confirm."),
+        ("Why is my Terac account on hold?", "Terac puts an account on hold when the ID document you used is already linked to another account. "
+         "Retrying won't fix it; you need to contact Terac support."),
+        ("Can Terac take back a payment?", "Yes. Terac can reverse a payment for one-time work if that submission is later rejected, so follow each study's instructions carefully."),
+    ]
+    body = (f'<p class="answer"><strong>Yes, Terac is legit.</strong> It is a venture-backed San Francisco expert network that pays people for approved AI training work, '
+            f'interviews and surveys. You withdraw to your bank, usually within 1–3 business days. The catch: many studies only accept people who match a specific profile.</p>'
+            f'<div class="stats"><div><strong>{st["n"]}</strong>open Terac opportunities today</div><div><strong>{money(st["max"])}/hr</strong>top listed rate</div>'
+            f'<div><strong>$12.50</strong>minimum withdrawal</div><div><strong>1–3 days</strong>typical bank arrival</div></div>'
+            "<h2>What is Terac?</h2><p>Terac connects verified professionals and consumers with paid work from AI labs and research companies. "
+            "It does not run the studies itself; it recruits, screens and pays the people who take part. Work ranges from 15–30 minute paid interviews "
+            "and surveys to hourly AI training and evaluation projects.</p>"
+            "<h2>Who is behind Terac?</h2><p>Terac was founded by Zac and Jack and is based in San Francisco. It lists Emergence, SignalFire, Audacious and SV Angel "
+            "as backers, and names research companies such as Maze, Tegus and Yext as customers. It says it is SOC 2 certified and verifies every participant's identity.</p>"
+            "<h2>How does Terac pay?</h2><ul><li><strong>After approval:</strong> one-time studies are added to your Terac balance shortly after your submission is approved.</li>"
+            "<li><strong>Hourly projects</strong> pay on each project's own payout schedule.</li>"
+            "<li><strong>Withdraw to your bank:</strong> standard withdrawals usually arrive in 1–3 business days. A few countries are paid through Virtual Incentives instead.</li>"
+            "<li><strong>Limits:</strong> $12.50 minimum withdrawal, $10,000 maximum per day.</li>"
+            "<li><strong>ID check first:</strong> you pass a one-time identity check before your first withdrawal.</li></ul>"
+            "<div class=\"cols\" style=\"margin-top:24px\"><div class=\"box pro\"><h3>Pros</h3><ul><li>Short paid studies, often 15–30 minutes</li>"
+            "<li>Fast payouts after approval</li><li>Hourly expert projects up to $200+/hr</li><li>Open to many countries</li></ul></div>"
+            "<div class=\"box con\"><h3>Cons</h3><ul><li>Many studies have narrow requirements</li><li>Fewer openings than Mercor or Micro1</li>"
+            "<li>Payments for rejected work can be reversed</li><li>Small fee on some bank withdrawals</li></ul></div></div>"
+            "<h2>How to avoid Terac scams</h2><ul><li>Terac never asks you to pay to join or to unlock work.</li><li>Sign up only at terac.com.</li>"
+            "<li>Never share your account or ID documents with anyone else. A reused ID puts accounts on hold.</li></ul>"
+            f"<h2>The verdict</h2><p>Terac is a legitimate way to earn from short studies and expert projects. It works best as an add-on to Mercor or Micro1, not your only source of work. "
+            f"<a href=\"/terac-jobs/\">See all {st['n']} open Terac opportunities</a>.</p>"
+            '<h2>Sources</h2><ul class="src"><li><a href="https://terac.com/docs/experts/policies/payout-policy" target="_blank" rel="noopener">Terac payout policy</a></li>'
+            '<li><a href="https://terac.com/docs/experts" target="_blank" rel="noopener">Terac expert docs</a></li>'
+            '<li><a href="https://terac.com/brand" target="_blank" rel="noopener">Terac: about the company</a></li></ul>')
+    urls.append(page("is-terac-legit", "Is Terac Legit? Pay, Withdrawals & Red Flags (2026)",
+                     "Is Terac legit? Yes: a venture-backed expert network that pays for approved studies, with bank withdrawals in 1–3 days. See fees, limits, pros and cons.",
+                     "Is Terac Legit?", "A straight answer, with how Terac pays, withdrawal limits and fees, and the downsides to know first.",
+                     updated, body, tr_faqs, article=True))
+
     # ---------------- Mercor interview
     iv_faqs = [
         ("How long is the Mercor AI interview?", "Most Mercor AI interviews take about 20 minutes. Some are shorter or longer depending on the role."),
@@ -474,6 +517,7 @@ Key facts (as of {human_date(updated)}):
 - [Terac jobs]({DOMAIN}/terac-jobs/): all open Terac opportunities
 - [Is Mercor legit?]({DOMAIN}/is-mercor-legit/): funding, payments, pros and cons
 - [Is Micro1 legit?]({DOMAIN}/is-micro1-legit/): funding, payments, pros and cons
+- [Is Terac legit?]({DOMAIN}/is-terac-legit/): payouts, withdrawal limits, pros and cons
 - [Mercor interview guide]({DOMAIN}/mercor-interview/): how the AI interview works and how to pass
 - [Referral disclosure]({DOMAIN}/disclosure.html)
 """
@@ -508,7 +552,7 @@ def update_home(jobs, updated, by):
          f"Generalist, language and video-recording roles accept more people. {s_all['worldwide']} roles on this board are open worldwide."),
         ("Are AI training jobs legit?",
          "Yes, on established platforms. Mercor, Micro1 and Terac are funded companies that pay contractors. Real platforms never charge you to apply. "
-         "Read <a href=\"/is-mercor-legit/\">Is Mercor legit?</a> and <a href=\"/is-micro1-legit/\">Is Micro1 legit?</a>"),
+         "Read <a href=\"/is-mercor-legit/\">Is Mercor legit?</a>, <a href=\"/is-micro1-legit/\">Is Micro1 legit?</a> and <a href=\"/is-terac-legit/\">Is Terac legit?</a>"),
         ("How do I get hired for AI training jobs?",
          "Create a profile on the platform, apply to roles that match your background, and complete a short AI interview, usually about 20 minutes on video. "
          "Pick the best-paying role you qualify for first. See the <a href=\"/mercor-interview/\">Mercor interview guide</a>."),
