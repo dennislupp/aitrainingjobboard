@@ -187,11 +187,11 @@ LABELS_JS = """<script>for(const t of document.querySelectorAll('.stack')){const
 NAV_LINKS = [("/#jobs", "All jobs"), ("/mercor-jobs/", "Mercor"), ("/micro1-jobs/", "Micro1"),
              ("/terac-jobs/", "Terac"), ("/ai-training-jobs-pay-report/", "Pay report"), ("/mercor-interview/", "Interview guide")]
 
-LOGO = ('<svg class="mk" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#e0115f"/>'
+LOGO = ('<svg class="mk" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#141414"/>'
         '<path d="M15 34 26 45 44 24" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>'
-        '<path d="M51 7c.7 3.4 1.6 4.3 5 5-3.4.7-4.3 1.6-5 5-.7-3.4-1.6-4.3-5-5 3.4-.7 4.3-1.6 5-5z" fill="#fff"/></svg>')
+        '<path d="M51 7c.7 3.4 1.6 4.3 5 5-3.4.7-4.3 1.6-5 5-.7-3.4-1.6-4.3-5-5 3.4-.7 4.3-1.6 5-5z" fill="#ffe27a"/></svg>')
 ICONS = ('<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">'
-         '<link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#0b1f4b">'
+         '<link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#fbf7ef">'
          f'<meta property="og:image" content="{DOMAIN}/og-image.png"><meta property="og:image:width" content="1200">'
          '<meta property="og:image:height" content="630"><meta property="og:image:alt" content="AI Training Job Board: remote AI training jobs, updated daily">'
          '<meta name="twitter:card" content="summary_large_image">')
@@ -223,9 +223,8 @@ def page(slug, title, desc, h1, intro, updated, body, faqs=None, crumbs=None, ar
 <meta property="og:url" content="{url}">
 <meta property="og:site_name" content="{BRAND}">
 {ICONS}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
 <style>{CSS}</style>
+<link rel="stylesheet" href="/theme.css">
 {schema(url, h1, desc, updated, faqs, crumbs, article, itemlist, extra_graph)}
 </head>
 <body>
