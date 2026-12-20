@@ -150,7 +150,7 @@ def country_page(slug, name, code, lang, jobs, updated):
     if code == "USA":
         who = f"{len(spec)} are for US-based workers and {s['ww']} are open worldwide."
     else:
-        who = (f"{s['ww']} are open worldwide and {len(spec)} specifically list {name}." if spec
+        who = (f"{s['ww']} are open worldwide and {len(spec)} specifically {'lists' if len(spec) == 1 else 'list'} {name}." if spec
                else f"All of them are open worldwide.")
     answer = (f"<strong>{s['n']} AI training jobs are open to people in {name} right now.</strong> {who} "
               f"Hourly roles pay from {money(s['min'])} up to {money(s['max'])} an hour, with a typical top rate of "
