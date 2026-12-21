@@ -1,5 +1,6 @@
 """Run with python3 tests/referrals.py. Offline, no signups or referral requests."""
 import json
+from html import escape
 import sys
 import tempfile
 from pathlib import Path
@@ -19,7 +20,7 @@ data = {"listings": [listing, dict(listing, id=None), dict(listing, isPrivate=Tr
 state = {"queries": [{"state": {"data": data}}]}
 payload = json.dumps({"props": {"pageProps": {"dehydratedState": state}}})
 mercor, fallback = refresh.parse_mercor(f'<script id="__NEXT_DATA__">{payload}</script>')
-assert board.link(mercor) == f"https://work.mercor.com/jobs/{mid}?referralCode={links.MERCOR_CODE}"
+assert board.link(mercor) == f"https://work.mercor.com/jobs/{mid}?referralCode={links.MERCOR_CODE}&utm_campaign=job&utm_content={mid}&utm_medium=direct&utm_source=referral"
 assert board.link(fallback) == board.REF["Mercor"]
 assert links.mercor_id({"id": 3, "listingId": mid}) == mid
 for bad in ("../other", "list_abc?ref=other", "list_abc#x", "", 42, None):
@@ -31,11 +32,14 @@ chunk = json.dumps(json.dumps({"items": [item]}, separators=(",", ":")))
 card = f'<a href="https://terac.com/opportunities/{token}"><strong>$10</strong><span>/hr</span></a>'
 terac, = refresh.parse_terac(f'self.__next_f.push([1,{chunk}])' + card)
 assert board.link(terac) == f"https://terac.com/opportunities/{token}?ref=4d7b6195"
+assert links.destination("Terac", "qlduP6QFzFhLPZCt") == "https://terac.com/opportunities/qlduP6QFzFhLPZCt?ref=712aca66"
+assert links.destination("Mercor", "list_AAABoonma-T2t-IdxLNIR50-").endswith(
+    "&utm_content=list_AAABoonma-T2t-IdxLNIR50-&utm_medium=direct&utm_source=referral")
 assert build_extra.job_key(terac) != build_extra.job_key(dict(terac, rid="other"))
 assert build_extra.job_key(mercor) == build_extra.job_key(dict(mercor, u="changed"))
 for job in (mercor, terac, fallback):
     html = board.job_table([job])
-    assert board.link(job) in html
+    assert escape(board.link(job)) in html
     assert ("copy-role" in html) == (job is fallback)
     assert (">Join " in html) == (job is fallback)
 for job in (mercor, terac):
