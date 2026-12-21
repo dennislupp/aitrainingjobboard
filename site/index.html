@@ -200,7 +200,7 @@ nav .links a{text-decoration:none;opacity:.85;font-weight:500}nav .links a:hover
     <div class="chips" id="chips"></div>
     <div class="grid" id="list"><div class="empty">Loading roles…</div></div>
     <div style="text-align:center;margin-top:24px"><button class="btn more" id="more" type="button" hidden>Show more roles</button></div>
-    <p class="note">Pay rates are what each platform lists and can change. Micro1 buttons open the exact job. For Mercor and Terac, sign up first, then search the role title to find the listing.</p>
+    <p class="note">Pay rates are what each platform lists and can change. Apply opens the listing. If you see Join, copy the title and search for it after signup.</p>
   </div>
 </section>
 
@@ -217,7 +217,7 @@ nav .links a{text-decoration:none;opacity:.85;font-weight:500}nav .links a:hover
     <h2>How it works</h2>
     <div class="steps">
       <div><h3>Find a role that fits</h3><p>Filter by your field and sort by pay. Most roles want real experience in the area, not AI experience.</p></div>
-      <div><h3>Apply on the platform</h3><p>The apply button takes you to the platform's sign-up. Create your profile, then search for the role title.</p></div>
+      <div><h3>Apply on the platform</h3><p>Open the listing to review requirements and apply. Some platforms ask you to sign in first.</p></div>
       <div><h3>Pass the screening</h3><p>Expect a short AI interview or skills test. Be thorough, these decide whether you get onboarded.</p></div>
       <div><h3>Work remotely, get paid</h3><p>Pick up tasks on your own schedule. Platforms pay by the hour or by the task, usually weekly.</p></div>
     </div>
@@ -360,15 +360,16 @@ const codes=j=>j.e||LABEL[j.l]||[...(j.lk==="us"||j.lk==="us+"?["USA"]:[]),...((
 const openTo=(j,c)=>j.lk==="g"||(c!=="ANY"&&codes(j).includes(c));
 const isNewToday=j=>UPD&&j.fs===UPD;
 const isFresh=j=>NT?isNewToday(j):!!j.n;
+const directJob=j=>link(j)!==REF[j.co];
 const card=(j,why)=>`<article class="job">
     <div class="top"><span class="co">${esc(j.co)}</span><span>${esc(j.l)}</span></div>
     <h3>${esc(j.t)}</h3>
     <div class="pay">${payTxt(j)}<small>${UNIT[j.f]||""}</small></div>
     ${why?`<p class="why">${esc(why)}</p>`:`<p class="desc">${esc(j.d)}</p>`}
     <div class="tags"><span>${esc(j.c)}</span>${j.h?`<span>~${esc(j.h)} hrs/wk</span>`:""}${j.hm?`<span class="hot">${j.hm.toLocaleString()} hired this month</span>`:""}${j.hm&&j.sl?`<span>${j.sl.toLocaleString()} spots left</span>`:""}${j.hd?'<span class="hot">High demand</span>':""}${!j.hm&&j.sl?`<span>${j.sl.toLocaleString()} opening${j.sl===1?"":"s"}</span>`:""}${j.ft?"<span>Full-time</span>":""}${isNewToday(j)?'<span class="new">New today</span>':j.n?'<span class="new">New this week</span>':""}</div>
-    <div class="assist">${j.co==='Micro1'?'':'<button type="button" class="copy-role">Copy title</button> Search it after signup.'}
+    <div class="assist">${directJob(j)?'':'<button type="button" class="copy-role">Copy title</button> Search it after signup.'}
     <small>We may earn a referral reward at no cost to you.</small></div>
-    <a class="btn acc" data-company="${esc(j.co)}" href="${esc(link(j))}" target="_blank" rel="noopener sponsored">Apply on ${esc(j.co)}</a>
+    <a class="btn acc" data-company="${esc(j.co)}" href="${esc(link(j))}" target="_blank" rel="noopener sponsored">${directJob(j)?'Apply on':'Join'} ${esc(j.co)}</a>
   </article>`;
 const SENIOR=/physician|attorney|lawyer|counsel|surgeon|\bMD\b|\bPhD\b|doctor|board[- ]certified|licensed|\bCPA\b|\bCFA\b|principal|staff |director|attending|fellow|ologist\b|distinguished|senior|\blead\b|scientist|researcher|expert|specialist|engineer|architect|consultant|professor|manager|practitioner|pharmac|psychiatr|dentist|veterinar|\bSME\b|advis|veteran|military|clearance/i;
 const SENIOR2=/surgeon|\bMD\b|\bPhD\b|board[- ]certified|principal|director|attending|physician|distinguished|fellow|ologist\b|psychiatr/i;

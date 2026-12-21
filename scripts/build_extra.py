@@ -25,6 +25,8 @@ DATA = os.path.join(B.ROOT, "data")
 
 # ------------------------------------------------------------- tracking ----
 def job_key(j):
+    if j.get("rid"):
+        return f"{j['co']}|id:{j['rid']}"
     return f"{j['co']}|{j.get('u') or j['t']}|{j.get('l') or ''}"
 
 
@@ -38,7 +40,7 @@ def track(jobs, updated):
         k = job_key(j)
         if k not in seen:
             # On the very first run we only know the posting date.
-            seen[k] = min(j.get("p") or updated, updated) if first_run else updated
+            seen[k] = j.get("fs") or (min(j.get("p") or updated, updated) if first_run else updated)
         j["fs"] = seen[k]
     live = {job_key(j) for j in jobs}
     cutoff = (dt.date.fromisoformat(updated) - dt.timedelta(days=60)).isoformat()
