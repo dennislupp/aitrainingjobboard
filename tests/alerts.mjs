@@ -28,6 +28,7 @@ db.exec("UPDATE subscribers SET last='2020-01-01'");
 assert.equal((await call({action:'digest'})).status,403);
 for(let i=0;i<2;i++)await call({action:'digest'},'secret');
 assert.equal(mail.length,2);
+for(const message of mail) assert.equal(message.reply_to,'hello@aitrainingjobboard.com');
 await call({},'',mail[1].text.match(/\?stop=\S+/)[0]);
 await call({action:'click',source:'reddit',company:'Mercor'});
 assert.equal((await call({action:'stats'})).status,403);

@@ -6,7 +6,7 @@ const url = (op,token) => root+'/api/board?'+op+'='+token;
 async function send(env,to,subject,text,key){
   const res=await fetch('https://api.resend.com/emails',{
     method:'POST',headers:{Authorization:'Bearer '+env.RESEND_KEY,'Content-Type':'application/json','Idempotency-Key':key},
-    body:JSON.stringify({from:env.FROM,to:[to],subject,text:text+'\n\nAI Training Job Board\n'+env.MAIL_ADDRESS})
+    body:JSON.stringify({from:env.FROM,reply_to:'hello@aitrainingjobboard.com',to:[to],subject,text:text+'\n\nAI Training Job Board\n'+env.MAIL_ADDRESS})
   });
   if(!res.ok) throw Error('Email delivery request failed');
 }
