@@ -1,0 +1,22 @@
+name: Deliver confirmed board alerts
+on:
+  schedule:
+    - cron: '28 13 * * *'
+permissions: {}
+jobs:
+  deliver:
+    if: vars.BOARD_ALERTS == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Send matching updates in batches
+        env:
+          BOARD_SECRET: ${{ secrets.BOARD_SECRET }}
+        run: |
+          for batch in {1..25}; do
+            result=$(curl -fsS --max-time 60 -H "Authorization: Bearer $BOARD_SECRET" \
+              -H 'Content-Type: application/json' -d '{"action":"digest"}' https://aitrainingjobboard.com/api/board)
+            echo "$result"
+            if [ "$(jq -er .processed <<< "$result")" -lt 20 ]; then exit 0; fi
+          done
+          echo "::warning::Reached 500 subscriber batch limit"

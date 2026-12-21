@@ -36,6 +36,7 @@ a{color:inherit}
 </style>
 <link rel="stylesheet" href="/theme.css">
 <!--LD:START--><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://aitrainingjobboard.com/#org", "name": "AI Training Job Board", "url": "https://aitrainingjobboard.com/", "logo": {"@type": "ImageObject", "url": "https://aitrainingjobboard.com/logo-512.png", "width": 512, "height": 512}}, {"@type": "WebSite", "@id": "https://aitrainingjobboard.com/#site", "name": "AI Training Job Board", "url": "https://aitrainingjobboard.com/", "publisher": {"@id": "https://aitrainingjobboard.com/#org"}, "description": "Daily-updated job board for remote AI training jobs from Mercor, Micro1 and Terac."}, {"@type": "CollectionPage", "@id": "https://aitrainingjobboard.com/#page", "url": "https://aitrainingjobboard.com/", "name": "AI Training Jobs, Updated Daily", "dateModified": "2026-12-20", "isPartOf": {"@id": "https://aitrainingjobboard.com/#site"}, "speakable": {"@type": "SpeakableSpecification", "cssSelector": ["#faq .qa p"]}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What are AI training jobs?", "acceptedAnswer": {"@type": "Answer", "text": "AI training jobs are remote contract roles where people use their knowledge to improve AI models. You might rate chatbot answers, write hard test questions, check facts in your field, or record video and audio data. Companies like Mercor, Micro1 and Terac hire for this work and pay by the hour or by the task."}}, {"@type": "Question", "name": "How much do AI training jobs pay?", "acceptedAnswer": {"@type": "Answer", "text": "Across the 814 roles open on this board, most hourly roles pay $20 to $470 an hour, and half top out at $100/hr or more. Doctors, lawyers and finance experts earn the most. Generalist and video tasks usually pay $2–$30/hr."}}, {"@type": "Question", "name": "Which AI training platform pays the most?", "acceptedAnswer": {"@type": "Answer", "text": "Today's highest listed hourly rates are Mercor up to $470/hr, Micro1 up to $400/hr, Terac up to $250/hr. Top rates are for specialists such as physicians and attorneys. Compare current roles on the Mercor, Micro1 and Terac pages."}}, {"@type": "Question", "name": "Do I need experience for AI training jobs?", "acceptedAnswer": {"@type": "Answer", "text": "You don't need AI experience. Most well-paid roles want real experience in a field, like a medical license, a law degree or years as an engineer. Generalist, language and video-recording roles accept more people. 619 roles on this board are open worldwide."}}, {"@type": "Question", "name": "Are AI training jobs legit?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, on established platforms. Mercor, Micro1 and Terac are funded companies that pay contractors. Real platforms never charge you to apply. Read Is Mercor legit?, Is Micro1 legit? and Is Terac legit?"}}, {"@type": "Question", "name": "How do I get hired for AI training jobs?", "acceptedAnswer": {"@type": "Answer", "text": "Create a profile on the platform, apply to roles that match your background, and complete a short AI interview, usually about 20 minutes on video. Pick the best-paying role you qualify for first. See the Mercor interview guide."}}]}]}</script><!--LD:END-->
+<link rel="stylesheet" href="/growth.css"><script src="/growth.js" defer></script>
 </head>
 <body>
 
@@ -120,6 +121,18 @@ nav .links a{text-decoration:none;opacity:.85;font-weight:500}nav .links a:hover
       <div><button class="btn acc" type="submit">Show my matches</button></div>
       <div class="mres" id="mres" aria-live="polite"></div>
     </form>
+    <details id="alerts" class="mbox" hidden>
+      <summary>Get free email alerts for your matches</summary>
+      <p>Choose your preferences above. We use the field, country, hours and experience you select. Requirements can vary by listing.</p>
+      <form id="subscribe">
+        <label>Email <input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+        <label>Minimum hourly rate in USD (optional) <input name="min" type="number" min="0" max="9999" placeholder="Any"></label>
+        <label>Frequency <select name="frequency"><option value="daily">Daily matches</option><option value="weekly">Weekly newsletter</option></select></label>
+        <button class="btn acc">Send confirmation email</button>
+        <p>Only matching listings. Unsubscribe anytime. <a href="/privacy.html">Privacy</a></p>
+        <div role="status"></div>
+      </form>
+    </details>
   </div>
 </section>
 
@@ -156,6 +169,7 @@ nav .links a{text-decoration:none;opacity:.85;font-weight:500}nav .links a:hover
 .note{font-size:13px;color:var(--mute);margin-top:18px}
 </style>
 <section id="jobs">
+<div class="growth-links"><a href="/mercor-vs-micro1/">Compare Mercor and micro1</a> · <a href="/ai-training-jobs-under-10-hours/">Under 10 hours a week</a></div>
   <div class="wrap">
     <div class="head">
       <div><h2>AI training jobs open now</h2><p id="count"></p></div>
@@ -352,7 +366,9 @@ const card=(j,why)=>`<article class="job">
     <div class="pay">${payTxt(j)}<small>${UNIT[j.f]||""}</small></div>
     ${why?`<p class="why">${esc(why)}</p>`:`<p class="desc">${esc(j.d)}</p>`}
     <div class="tags"><span>${esc(j.c)}</span>${j.h?`<span>~${esc(j.h)} hrs/wk</span>`:""}${j.hm?`<span class="hot">${j.hm.toLocaleString()} hired this month</span>`:""}${j.hm&&j.sl?`<span>${j.sl.toLocaleString()} spots left</span>`:""}${j.hd?'<span class="hot">High demand</span>':""}${!j.hm&&j.sl?`<span>${j.sl.toLocaleString()} opening${j.sl===1?"":"s"}</span>`:""}${j.ft?"<span>Full-time</span>":""}${isNewToday(j)?'<span class="new">New today</span>':j.n?'<span class="new">New this week</span>':""}</div>
-    <a class="btn acc" href="${esc(link(j))}" target="_blank" rel="noopener sponsored">Apply on ${esc(j.co)}</a>
+    <div class="assist">${j.co==='Micro1'?'':'<button type="button" class="copy-role">Copy title</button> Search it after signup.'}
+    <small>We may earn a referral reward at no cost to you.</small></div>
+    <a class="btn acc" data-company="${esc(j.co)}" href="${esc(link(j))}" target="_blank" rel="noopener sponsored">Apply on ${esc(j.co)}</a>
   </article>`;
 const SENIOR=/physician|attorney|lawyer|counsel|surgeon|\bMD\b|\bPhD\b|doctor|board[- ]certified|licensed|\bCPA\b|\bCFA\b|principal|staff |director|attending|fellow|ologist\b|distinguished|senior|\blead\b|scientist|researcher|expert|specialist|engineer|architect|consultant|professor|manager|practitioner|pharmac|psychiatr|dentist|veterinar|\bSME\b|advis|veteran|military|clearance/i;
 const SENIOR2=/surgeon|\bMD\b|\bPhD\b|board[- ]certified|principal|director|attending|physician|distinguished|fellow|ologist\b|psychiatr/i;
@@ -385,6 +401,7 @@ function writeParams(){
   if($("q").value.trim())u.set("q",$("q").value.trim());if(cat!=="All")u.set("c",cat);
   for(const k of["where","plat"])if($(k).value)u.set(k,$(k).value);
   if($("sort").value!=="hot")u.set("sort",$("sort").value);if(onlyNew)u.set("new","1");
+  const src=new URLSearchParams(location.search).get("utm_source");if(src)u.set("utm_source",src);
   const qs=u.toString();history.replaceState(null,"",location.pathname+(qs?"?"+qs:"")+location.hash);
 }
 function setup(){

@@ -99,11 +99,12 @@ def job_table(jobs, show_hires=False):
         extra = ""
         if show_hires and j.get("hm"):
             extra = f" · {j['hm']:,} hired this month"
+        copy = '' if j['co'] == 'Micro1' else '<button type="button" class="copy-role">Copy title</button> Search it after signup.'
         rows.append(
-            f"<tr><td><strong>{e(j['t'])}</strong><span class=\"sub\">{e(j['c'])}{e(extra)}</span></td>"
+            f"<tr><td><strong>{e(j['t'])}</strong><span class=\"sub\">{e(j['c'])}{e(extra)}</span>{copy}</td>"
             f"<td class=\"pay\">{e(pay(j))}</td><td>{e(j.get('l') or 'Remote')}</td>"
-            f"<td><a class=\"ap\" href=\"{e(link(j))}\" rel=\"sponsored noopener\" target=\"_blank\">Apply</a></td></tr>")
-    return ("<div class=\"scroll\"><table class=\"stack jobs\"><thead><tr><th>Role</th><th>Pay</th><th>Who can apply</th>"
+            f"<td><a class=\"ap\" data-company=\"{e(j['co'])}\" href=\"{e(link(j))}\" rel=\"sponsored noopener\" target=\"_blank\">Apply</a></td></tr>")
+    return ("<p class=\"assist\">We may earn a referral reward at no cost to you.</p><div class=\"scroll\"><table class=\"stack jobs\"><thead><tr><th>Role</th><th>Pay</th><th>Who can apply</th>"
             "<th></th></tr></thead><tbody>" + "".join(rows) + "</tbody></table></div>")
 
 
@@ -226,6 +227,7 @@ def page(slug, title, desc, h1, intro, updated, body, faqs=None, crumbs=None, ar
 <style>{CSS}</style>
 <link rel="stylesheet" href="/theme.css">
 {schema(url, h1, desc, updated, faqs, crumbs, article, itemlist, extra_graph)}
+<link rel="stylesheet" href="/growth.css"><script defer src="/growth.js"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -269,7 +271,7 @@ def platform_page(name, slug, jobs, updated, extra_intro, about_html, apply_note
                f'<div><strong>{s["worldwide"]}</strong>open worldwide</div>'
                f'<div><strong>{s["new"]}</strong>new this week</div></div>')
     body = f'<p class="answer">{answer}</p>{statbox}'
-    body += f'<a class="cta" href="{e(REF[name])}" rel="sponsored noopener" target="_blank">Join {name} and apply</a>'
+    body += f'<p class="assist">We may earn a referral reward at no cost to you.</p><a class="cta" data-company="{e(name)}" href="{e(REF[name])}" rel="sponsored noopener" target="_blank">Join {name} and apply</a>'
     body += f"<h2>What is {name}?</h2>{about_html}"
     body += f"<h2>How much does {name} pay?</h2><p>Pay depends on the field. These are the ranges {name} lists across its open roles today:</p>{field_table(jobs)}"
     body += f"<h2>Highest-paying {name} jobs right now</h2>{job_table(s['top'])}"
@@ -516,6 +518,8 @@ def build():
 
     xurls, xlinks = X.build_extra(jobs, updated, hist)
     urls += xurls
+    from growth import features
+    urls += features(jobs, updated, page, job_table, link, REF)
     # ---------------- sitemap + llms.txt
     allurls = [f"{DOMAIN}/"] + urls + [f"{DOMAIN}/about.html", f"{DOMAIN}/disclosure.html", f"{DOMAIN}/privacy.html"]
     with open(os.path.join(SITE, "sitemap.xml"), "w", encoding="utf-8") as fh:
