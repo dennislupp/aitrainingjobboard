@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Job board metrics</title>
+<style>body{font:16px system-ui;margin:6vh auto;max-width:680px;padding:16px;color:#172e3e}td,th{padding:12px;text-align:left;border-bottom:1px solid #ccdada}table{width:100%;border-collapse:collapse}button,input{padding:10px}button{background:#165349;color:white;border:0;border-radius:6px}</style></head>
+<body><h1>Job board metrics</h1><p>Apply clicks over the past 30 days. A click does not confirm an application or hire.</p>
+<form><input type="password" required aria-label="Stats key" placeholder="Stats key" autocomplete="off"><button>View report</button></form>
+<p role="status"></p><table><thead><tr><th>Source</th><th>Platform</th><th>Clicks</th></tr></thead><tbody></tbody></table>
+<script>
+document.querySelector('form').onsubmit=async event=>{
+  event.preventDefault();
+  const input=document.querySelector('input'), key=input.value, message=document.querySelector('[role=status]'), rows=document.querySelector('tbody');
+  input.value='';rows.replaceChildren();message.textContent='Loading…';
+  try {
+    const res=await fetch('/api/board',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({action:'stats'})});
+    if(!res.ok) throw Error();
+    const data=await res.json();
+    message.textContent=data.active+' confirmed subscribers · '+data.results.reduce((n,r)=>n+r.clicks,0)+' clicks';
+    for(const r of data.results){
+      const tr=rows.insertRow();
+      for(const value of [r.source,r.company,r.clicks])tr.insertCell().textContent=value;
+    }
+  } catch {message.textContent='Check your stats key and database configuration.';}
+};
+</script></body></html>

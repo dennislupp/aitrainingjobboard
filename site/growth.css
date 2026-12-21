@@ -1,0 +1,12 @@
+.assist,.growth-links{font-size:.9rem;color:var(--mute);line-height:1.5}
+.assist small{display:block;margin:6px 0 10px}
+.copy-role{font:inherit;font-size:.88rem;background:transparent;border:1px solid currentColor;border-radius:8px;color:inherit;cursor:pointer;padding:6px 10px;margin:5px 4px 5px 0}
+.copy-role:hover{background:var(--accSoft)}
+.growth-links{text-align:center;margin:0 auto 20px;padding:0 16px}
+#alerts[hidden]{display:none}
+#alerts{margin-top:16px;display:block}
+#alerts summary{cursor:pointer;font-weight:650}
+#alerts>p{margin:14px 0}
+#subscribe{display:grid;gap:14px}
+#subscribe label{display:grid;gap:5px;min-width:0}
+#subscribe input,#subscribe select{font:inherit;padding:10px;border:1px solid var(--line);color:inherit;background:var(--card);border-radius:8px;width:100%;min-width:0}

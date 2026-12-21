@@ -1,0 +1,62 @@
+name: Check job board layouts
+on:
+  pull_request:
+    paths:
+      - 'site/**'
+      - '.github/workflows/check-board.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test alerts and generated pages
+        run: |
+          node tests/alerts.mjs
+          node tests/growth-ui.mjs
+          python3 tests/check_pages.py
+      - name: Test desktop and mobile layouts
+        run: |
+          npm install --no-save --ignore-scripts playwright-core@1.56.1
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory site >/dev/null 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright-core';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({channel:'chrome'});
+          try {
+            for(const width of [375,1280]){
+              const page=await browser.newPage({viewport:{width,height:820},permissions:['clipboard-read','clipboard-write']});
+              page.setDefaultTimeout(8000);
+              const errors=[];
+              page.on('pageerror',error=>errors.push(error.message));
+              await page.route('**/api/board',route=>route.fulfill({json:{enabled:true}}));
+              for(const path of ['/','/mercor-vs-micro1/','/ai-training-jobs-under-10-hours/']){
+                await page.goto('http://127.0.0.1:8765'+path);
+                if(path==='/'){
+                  await page.click('#alerts summary');
+                  await page.fill('#subscribe [name=email]','test@example.org');
+                  await page.click('#subscribe button');
+                  await page.getByText('Check your inbox',{exact:false}).waitFor();
+                }
+                if(path!=='/ai-training-jobs-under-10-hours/'){
+                  const button=page.locator('.copy-role').first();
+                  await button.click();
+                  assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),await button.evaluate(b=>b.closest('article,tr').querySelector('h3,strong').textContent));
+                }
+                const size=await page.evaluate(()=>document.documentElement.scrollWidth);
+                console.log(path,width,size);
+                assert.ok(size<=width+1);
+                assert.deepEqual(errors,[]);
+              }
+              await page.close();
+            }
+          } finally {await browser.close()}
+          JS
