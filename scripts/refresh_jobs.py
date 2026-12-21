@@ -17,10 +17,10 @@ import re
 import sys
 import urllib.request
 
+from referral_links import fields, mercor_id
+
 # ---- Your referral links ---------------------------------------------------
-MERCOR_REF = "https://t.mercor.com/U296Y"
 MICRO1_CODE = "481479f5-652e-4696-b838-52d965d84bd2"
-TERAC_REF = "https://terac.com/refer/4d7b6195"
 # -----------------------------------------------------------------------------
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -134,6 +134,7 @@ def parse_mercor(html):
             "f": x.get("payRateFrequency") or "hourly", "h": x.get("hoursPerWeek"),
             "l": loc, "lk": lk, "p": (x.get("postedAt") or "")[:10], "n": is_new(x.get("postedAt") or ""),
             "d": first_sentence(x.get("description")), "co": "Mercor",
+            **fields("Mercor", mercor_id(x)),
             "hm": x.get("recentCandidatesCount") or 0, "sl": x.get("remainingSlots") or 0,
             **({"e": e} if e else {}),  # eligible country codes (ISO3), used by the country pages
         })
@@ -233,7 +234,7 @@ def parse_terac(html):
     items = items["items"]
     # Pay amounts are only in the rendered cards; the unit shown there is the reliable one.
     pay = {}
-    for m in re.finditer(r'href="https://terac\.com/opportunities/([A-Za-z0-9_-]+)".*?'
+    for m in re.finditer(r'href="(?:https://terac\.com)?/opportunities/([A-Za-z0-9_-]+)(?:\?[^"]*)?".*?'
                          r'<strong[^>]*>\$([\d,.]+)</strong><span[^>]*>\s*([^<]*)</span>', html, re.S):
         if m.group(1) not in pay:
             pay[m.group(1)] = (float(m.group(2).replace(",", "")), m.group(3).strip())
@@ -256,7 +257,7 @@ def parse_terac(html):
             "t": title, "c": terac_cat(title, x.get("tags") or []),
             "lo": amount, "hi": amount, "f": f, "h": None, "l": loc, "lk": lk,
             "p": posted[:10], "n": is_new(posted), "d": first_sentence(x.get("shortDescription"), 30, 200),
-            "co": "Terac", "hm": 0, "sl": x.get("spotsRemaining") or 0, "hd": False, "u": TERAC_REF, "ft": False,
+            "co": "Terac", "hm": 0, "sl": x.get("spotsRemaining") or 0, "hd": False, **fields("Terac", x["token"]), "ft": False,
         })
     return out
 
@@ -291,6 +292,18 @@ def main():
             # A sudden collapse usually means the page changed, not that every job closed.
             if not fresh or (old and len(fresh) < len(old) * 0.3):
                 raise RuntimeError(f"only {len(fresh)} listings found (had {len(old)})")
+            if name in ("Mercor", "Terac"):
+                direct = sum(bool(j.get("rid")) for j in fresh)
+                print(f"{name}: {direct}/{len(fresh)} direct referral links")
+                if not direct and any(j.get("rid") for j in old):
+                    raise RuntimeError("all listing identifiers disappeared")
+                # Carry existing dates across the first refresh with stable identifiers.
+                legacy = {(j["t"], j["l"], j.get("p")): j["fs"] for j in old
+                          if not j.get("rid") and j.get("fs")}
+                for j in fresh:
+                    date = legacy.get((j["t"], j["l"], j.get("p")))
+                    if date and j.get("rid"):
+                        j["fs"] = date
             jobs += fresh
             print(f"{name}: {len(fresh)} listings")
         except Exception as e:  # keep the old listings for this platform

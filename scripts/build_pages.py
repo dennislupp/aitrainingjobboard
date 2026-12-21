@@ -10,6 +10,7 @@ Standard library only. Pages are plain HTML (no JavaScript needed),
 so search engines and AI answer engines can read every word.
 """
 import datetime as dt
+from referral_links import FALLBACK
 import html
 import json
 import os
@@ -21,9 +22,8 @@ SITE = os.path.join(ROOT, "site")
 DOMAIN = "https://aitrainingjobboard.com"
 BRAND = "AI Training Job Board"
 REF = {
-    "Mercor": "https://t.mercor.com/U296Y",
+    **FALLBACK,
     "Micro1": "https://refer.micro1.ai/referral/jobs?referralCode=481479f5-652e-4696-b838-52d965d84bd2&utm_source=referral&utm_medium=share&utm_campaign=job_referral",
-    "Terac": "https://terac.com/refer/4d7b6195",
 }
 UNIT = {"hourly": "/hr", "per-task": "/task", "one-time": " one-time", "yearly": "/yr", "monthly": "/mo"}
 
@@ -99,11 +99,13 @@ def job_table(jobs, show_hires=False):
         extra = ""
         if show_hires and j.get("hm"):
             extra = f" · {j['hm']:,} hired this month"
-        copy = '' if j['co'] == 'Micro1' else '<button type="button" class="copy-role">Copy title</button> Search it after signup.'
+        direct = link(j) != REF[j['co']]
+        label = "Apply" if direct else "Join " + e(j["co"])
+        copy = '' if direct else '<button type="button" class="copy-role">Copy title</button> Search it after signup.'
         rows.append(
             f"<tr><td><strong>{e(j['t'])}</strong><span class=\"sub\">{e(j['c'])}{e(extra)}</span>{copy}</td>"
             f"<td class=\"pay\">{e(pay(j))}</td><td>{e(j.get('l') or 'Remote')}</td>"
-            f"<td><a class=\"ap\" data-company=\"{e(j['co'])}\" href=\"{e(link(j))}\" rel=\"sponsored noopener\" target=\"_blank\">Apply</a></td></tr>")
+            f"<td><a class=\"ap\" data-company=\"{e(j['co'])}\" href=\"{e(link(j))}\" rel=\"sponsored noopener\" target=\"_blank\">{label}</a></td></tr>")
     return ("<p class=\"assist\">We may earn a referral reward at no cost to you.</p><div class=\"scroll\"><table class=\"stack jobs\"><thead><tr><th>Role</th><th>Pay</th><th>Who can apply</th>"
             "<th></th></tr></thead><tbody>" + "".join(rows) + "</tbody></table></div>")
 

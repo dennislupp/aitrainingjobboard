@@ -18,6 +18,6 @@ for path in Path('site').rglob('index.html'):
         if 'class="ap"' in row:
             count += 1
             assert 'data-company=' in row
-            assert ('copy-role' in row) == ('data-company="Micro1"' not in row), (path,row[:100])
+            assert ('copy-role' in row) == ('>Join ' in row), (path,row[:100])
 assert count > 0
 print('Validated', count, 'generated application rows')

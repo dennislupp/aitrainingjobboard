@@ -1,5 +1,6 @@
 """Validate destinations and build evergreen pages from live inventory."""
 import os
+from referral_links import destination
 from urllib.parse import urlsplit, parse_qs, quote
 
 
@@ -13,14 +14,14 @@ def features(jobs, updated, page, table, link, refs):
             if (dest.netloc != "jobs.micro1.ai" or not dest.path.startswith("/post/")
                     or parse_qs(dest.query).get("referralCode") != expected):
                 raise ValueError("Check micro1 referral for " + job["t"])
-        elif url != refs[co]:
+        elif url != destination(co, job.get("rid")) or (job.get("rid") and url == refs[co]):
             raise ValueError("Unexpected referral for " + co)
         if dest.scheme != "https":
             raise ValueError("Insecure destination")
     comparison = ['<p>Start with eligibility. Check the country, credentials and expected weekly hours before comparing advertised pay. Rates and available work can change.</p>']
     for co in ("Mercor", "Micro1"):
         rows = [j for j in jobs if j["co"] == co]
-        note = ("Copy the title before signing up, then search for it. "
+        note = ("Open a listing to review the requirements. If you see Join, copy the title and search after signup. "
                 '<a href="/mercor-interview/">Prepare for the interview</a>.'
                 if co == "Mercor" else "Open the exact listing and check its required skills before applying.")
         comparison.append(f"<h2>{co} · {len(rows)} listings</h2><p>{note}</p>" +
