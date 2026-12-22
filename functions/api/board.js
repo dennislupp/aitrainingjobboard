@@ -76,7 +76,7 @@ export async function onRequest({request:r,env}){
     return digest(env,sql);
   }
   if(r.headers.get('Origin')!==u.origin) return reply('Forbidden',403);
-  if(data.action==='click' && ['Mercor','Micro1','Terac','AfterQuery'].includes(data.company)){
+  if(data.action==='click' && ['Mercor','Micro1','Terac','AfterQuery','Begun'].includes(data.company)){
     const source=['linkedin','facebook','instagram','tiktok','reddit','youtube','google','telegram','newsletter','social','x','direct'].includes(data.source)?data.source:'other';
     await sql('INSERT INTO clicks(day,company,source) VALUES(?,?,?) ON CONFLICT(day,company,source) DO UPDATE SET total=total+1',day(),data.company,source).run();
     return reply('OK');
