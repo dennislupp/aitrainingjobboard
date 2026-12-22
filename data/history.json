@@ -139,13 +139,13 @@
  },
  {
   "date": "2026-12-22",
-  "n": 808,
+  "n": 800,
   "by": {
-   "Mercor": 361,
+   "Mercor": 353,
    "Micro1": 398,
    "Terac": 49
   },
-  "new": 1,
+  "new": 2,
   "med": 100,
   "fields": {
    "Finance": {
@@ -173,7 +173,7 @@
     "med": 82.5
    },
    "Languages & Audio": {
-    "n": 106,
+    "n": 98,
     "med": 40.0
    },
    "Healthcare": {
