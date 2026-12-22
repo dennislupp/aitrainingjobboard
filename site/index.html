@@ -169,7 +169,7 @@ nav .links a{text-decoration:none;opacity:.85;font-weight:500}nav .links a:hover
 .note{font-size:13px;color:var(--mute);margin-top:18px}
 </style>
 <section id="jobs">
-<div class="growth-links"><a href="/mercor-vs-micro1/">Compare Mercor and micro1</a> · <a href="/ai-training-jobs-under-10-hours/">Under 10 hours a week</a></div>
+<div class="growth-links"><a href="/mercor-vs-micro1/">Compare Mercor and micro1</a> · <a href="/ai-training-jobs-under-10-hours/">Under 10 hours a week</a> · <a href="#afterquery">Join AfterQuery</a></div>
   <div class="wrap">
     <div class="head">
       <div><h2>AI training jobs open now</h2><p id="count"></p></div>
@@ -313,8 +313,13 @@ nav .links a{text-decoration:none;opacity:.85;font-weight:500}nav .links a:hover
 <section id="platforms">
   <div class="wrap">
     <h2>Platforms we list</h2>
-    <p>More platforms are being added. Read our guide to each one: <a href="/mercor-jobs/">Mercor jobs</a> · <a href="/micro1-jobs/">Micro1 jobs</a> · <a href="/terac-jobs/">Terac jobs</a> · <a href="/is-mercor-legit/">Is Mercor legit?</a> · <a href="/is-micro1-legit/">Is Micro1 legit?</a> · <a href="/is-terac-legit/">Is Terac legit?</a></p>
-    <div class="plats" id="plats"></div>
+    <p>Compare individual listings from Mercor, Micro1 and Terac, or explore the AfterQuery expert network. <a href="/is-mercor-legit/">Is Mercor legit?</a> · <a href="/is-micro1-legit/">Is Micro1 legit?</a> · <a href="/is-terac-legit/">Is Terac legit?</a></p>
+    <div class="plats" id="plats">
+      <div class="plat live"><h3><a href="/mercor-jobs/" style="color:inherit">Mercor jobs</a></h3><p>Expert contracts across medicine, law, finance, tech and languages.</p><span class="st" data-live-company="Mercor">Browse listings</span></div>
+      <div class="plat live"><h3><a href="/micro1-jobs/" style="color:inherit">Micro1 jobs</a></h3><p>Experts in medicine, law, defense, engineering, plus at-home video tasks.</p><span class="st" data-live-company="Micro1">Browse listings</span></div>
+      <div class="plat live"><h3><a href="/terac-jobs/" style="color:inherit">Terac jobs</a></h3><p>Paid AI training projects, expert interviews and short research studies.</p><span class="st" data-live-company="Terac">Browse listings</span></div>
+      <div class="plat live" id="afterquery"><h3>AfterQuery</h3><p>Expert network for project-based AI research and evaluation work. Apply through the platform; project availability and eligibility vary.</p><span class="st">Expert network · referral signup</span><p><a class="btn acc" data-company="AfterQuery" href="https://experts.afterquery.com/invite/40A12502" rel="sponsored noopener" target="_blank">Join AfterQuery</a></p><p>We may earn a referral reward.</p><p><a href="https://docs.afterquery.com/articles/onboarding/complete-your-onboarding" target="_blank" rel="noopener">Onboarding requirements</a></p></div>
+    </div>
   </div>
 </section>
 
@@ -336,15 +341,6 @@ footer .fl{display:flex;gap:18px;flex-wrap:wrap;width:100%}footer a{color:var(--
 <script>
 {
 const REF={Mercor:"https://t.mercor.com/U296Y",Terac:"https://terac.com/refer/4d7b6195",Micro1:"https://refer.micro1.ai/referral/jobs?referralCode=481479f5-652e-4696-b838-52d965d84bd2&utm_source=referral&utm_medium=share&utm_campaign=job_referral"};
-const PLATS=[
-  {n:"Mercor",d:"Expert contracts across medicine, law, finance, tech and languages.",live:1,g:"/mercor-jobs/"},
-  {n:"Micro1",d:"Experts in medicine, law, defense, engineering, plus at-home video tasks.",live:1,g:"/micro1-jobs/"},
-  {n:"Terac",d:"Paid AI training projects, expert interviews and short research studies.",live:1,g:"/terac-jobs/"},
-  {n:"Alignerr",d:"AI training specialists by field."},
-  {n:"Outlier",d:"Writing, coding and STEM tasks."},
-  {n:"DataAnnotation",d:"Rating, writing and coding tasks."},
-  {n:"Turing",d:"Coding and project lead roles."}
-];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const money=v=>v>=1000?"$"+Math.round(v/1000)+"k":"$"+(+v).toLocaleString();
@@ -416,7 +412,7 @@ function setup(){
   $("sRoles").textContent=J.length;
   $("sTop").textContent="$"+Math.max(...hr.map(j=>j.hi))+"/hr";
   $("prev").innerHTML=[...hr].sort((a,b)=>b.hi-a.hi).slice(0,4).map(j=>`<div class="row"><span>${esc(j.t)}</span><em>${payTxt(j)}/hr</em></div>`).join("");
-  $("plats").innerHTML=PLATS.map(p=>`<div class="plat${p.live?" live":""}"><h3>${p.g?`<a href="${p.g}" style="color:inherit">${esc(p.n)} jobs</a>`:esc(p.n)}</h3><p>${esc(p.d)}</p><span class="st">${p.live?"Live: "+J.filter(j=>j.co===p.n).length+" roles":"Coming soon"}</span></div>`).join("");
+  document.querySelectorAll("[data-live-company]").forEach(el=>el.textContent="Live: "+J.filter(j=>j.co===el.dataset.liveCompany).length+" roles");
   const counts={};J.forEach(j=>counts[j.c]=(counts[j.c]||0)+1);
   const cats=["All",...Object.keys(counts).filter(c=>c!=="Other").sort((a,b)=>counts[b]-counts[a]),...(counts.Other?["Other"]:[])];
   $("chips").innerHTML=cats.map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)} <span style="opacity:.6">${c==="All"?J.length:counts[c]}</span></button>`).join("");
