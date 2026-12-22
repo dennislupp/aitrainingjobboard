@@ -1,4 +1,13 @@
 const root = 'https://aitrainingjobboard.com';
+const ownerOrigin = 'https://ai-training-job-board-control-center.elvenlace2.chatgpt.site';
+const companies = ['Mercor','Micro1','Terac','AfterQuery'];
+const sources = ['linkedin','facebook','instagram','tiktok','reddit','youtube','google','bing','telegram','newsletter','email','social','x','direct','other'];
+const sourceOf = value => sources.includes(value) ? value : 'other';
+function trafficClass(request,data){
+  if(data.internal===true) return 'internal';
+  if(/bot\b|crawler|spider|headlesschrome|curl\/|python-requests|wget\/|facebookexternalhit|slackbot|bytespider|googleother/i.test(request.headers.get('User-Agent')||'')) return 'crawler';
+  return data.interacted===true ? 'interaction' : 'unclassified';
+}
 const day = () => new Date().toISOString().slice(0,10);
 const reply = (body,status=200) => new Response(body,{status,headers:{'Cache-Control':'no-store','Referrer-Policy':'no-referrer'}});
 const enabled = env => Boolean(env.DB && env.RESEND_KEY && env.FROM && env.MAIL_ADDRESS && env.BOARD_SECRET && env.ALERTS==='on');
@@ -45,6 +54,16 @@ async function digest(env,sql){
 }
 export async function onRequest({request:r,env}){
   const u=new URL(r.url), sql=(q,...args)=>env.DB.prepare(q).bind(...args);
+  const cors = r.headers.get('Origin')===ownerOrigin;
+  const statsReply = (body,status=200) => new Response(JSON.stringify(body),{status,headers:{
+    'Content-Type':'application/json','Cache-Control':'no-store','Referrer-Policy':'no-referrer',
+    ...(cors?{'Access-Control-Allow-Origin':ownerOrigin,'Vary':'Origin'}:{})
+  }});
+  if(r.method==='OPTIONS') return cors ? new Response(null,{status:204,headers:{
+    'Access-Control-Allow-Origin':ownerOrigin,'Access-Control-Allow-Methods':'POST, OPTIONS',
+    'Access-Control-Allow-Headers':'Authorization, Content-Type','Vary':'Origin','Cache-Control':'no-store'
+  }}) : reply('Forbidden',403);
+  if(!env.DB && cors) return statsReply({error:'Database unavailable'},503);
   if(!env.DB) return reply('{"enabled":false}',r.method==='GET'?200:503);
   for(const op of ['confirm','stop']){
     const token=u.searchParams.get(op);
@@ -66,18 +85,32 @@ export async function onRequest({request:r,env}){
   const data=await r.json().catch(()=>null);
   if(!data) return reply('Invalid request',400);
   if(data.action==='stats'){
-    if(!env.STATS_KEY||r.headers.get('Authorization')!=='Bearer '+env.STATS_KEY) return reply('Forbidden',403);
-    const {results}=await sql("SELECT source,company,sum(total) AS clicks FROM clicks WHERE day>=date(?,'-29 days') GROUP BY source,company ORDER BY clicks DESC",day()).all();
+    if(!env.STATS_KEY||r.headers.get('Authorization')!=='Bearer '+env.STATS_KEY) return statsReply({error:'Forbidden'},403);
+    const {results:all}=await sql("SELECT source,company,sum(total) AS clicks FROM clicks WHERE day>=date(?,'-29 days') GROUP BY source,company ORDER BY clicks DESC",day()).all();
     const row=await env.DB.prepare('SELECT count(*) AS count FROM subscribers').first();
-    return reply(JSON.stringify({results,active:row.count}));
+    const results=all.filter(row=>companies.includes(row.company));
+    const traffic=all.filter(row=>row.company.startsWith('@v2:')).map(row=>{
+      const [,event,classification,company]=row.company.split(':');
+      return {event,classification,company:company||null,source:row.source,total:row.clicks};
+    });
+    return statsReply({results,active:row.count,traffic,analyticsVersion:2,windowDays:30,through:day()});
   }
   if(data.action==='digest'){
     if(!enabled(env)||r.headers.get('Authorization')!=='Bearer '+env.BOARD_SECRET) return reply('Forbidden',403);
     return digest(env,sql);
   }
   if(r.headers.get('Origin')!==u.origin) return reply('Forbidden',403);
-  if(data.action==='click' && ['Mercor','Micro1','Terac','AfterQuery'].includes(data.company)){
-    const source=['linkedin','facebook','instagram','tiktok','reddit','youtube','google','telegram','newsletter','social','x','direct'].includes(data.source)?data.source:'other';
+  // Keep aggregate rows in the existing D1 schema; reserved identifiers keep new metrics distinct from legacy clicks.
+  const increment = (company,source) => sql('INSERT INTO clicks(day,company,source) VALUES(?,?,?) ON CONFLICT(day,company,source) DO UPDATE SET total=total+1',day(),company,source).run();
+  if(data.action==='traffic' && ['pageview','engaged','referral'].includes(data.event)){
+    if(data.event==='referral'&&!companies.includes(data.company)) return reply('Invalid platform',400);
+    const classification=trafficClass(r,data);
+    if(data.event==='engaged' && classification==='unclassified') return reply('Invalid engagement',400);
+    await increment('@v2:'+data.event+':'+classification+(data.event==='referral'?':'+data.company:''),sourceOf(data.source));
+    return reply('OK');
+  }
+  if(data.action==='click' && companies.includes(data.company)){
+    const source=sourceOf(data.source);
     await sql('INSERT INTO clicks(day,company,source) VALUES(?,?,?) ON CONFLICT(day,company,source) DO UPDATE SET total=total+1',day(),data.company,source).run();
     return reply('OK');
   }
@@ -94,3 +127,4 @@ export async function onRequest({request:r,env}){
   }
   return reply('OK');
 }
+

@@ -1,23 +1,33 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Job board metrics</title>
-<style>body{font:16px system-ui;margin:6vh auto;max-width:680px;padding:16px;color:#172e3e}td,th{padding:12px;text-align:left;border-bottom:1px solid #ccdada}table{width:100%;border-collapse:collapse}button,input{padding:10px}button{background:#165349;color:white;border:0;border-radius:6px}</style></head>
-<body><h1>Job board metrics</h1><p>Apply clicks over the past 30 days. A click does not confirm an application or hire.</p>
+<style>body{font:16px system-ui;margin:4vh auto;max-width:920px;padding:16px;color:#172e3e}td,th{padding:10px;text-align:left;border-bottom:1px solid #ccdada}table{width:100%;border-collapse:collapse}button,input{padding:10px}button{background:#165349;color:white;border:0;border-radius:6px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.grid>div{border:1px solid #ccdada;padding:12px;border-radius:8px}.grid strong{display:block;font-size:28px}small{color:#50616a}.scroll{overflow:auto}a{color:#165349}</style></head>
+<body><h1>Job board metrics</h1><p>Last 30 days · aggregate counts in UTC. New tracking begins with this deployment and is not backfilled.</p>
 <form><input type="password" required aria-label="Stats key" placeholder="Stats key" autocomplete="off"><button>View report</button></form>
-<p role="status"></p><table><thead><tr><th>Source</th><th>Platform</th><th>Clicks</th></tr></thead><tbody></tbody></table>
+<p role="status"></p><div class="grid" id="totals"></div>
+<p><small>Interaction signals are approximate engaged tab sessions, not verified humans or unique people. Known crawler signals cover only requests reaching the analytics endpoint; Cloudflare reports broader crawler traffic. Legacy clicks have no traffic classification.</small></p>
+<p><a href="/?internal=1#jobs">Enable internal testing on this browser</a> · <a href="/?internal=0#jobs">Disable testing mode</a></p>
+<h2>New tracking by source</h2><div class="scroll"><table><thead><tr><th>Source</th><th>Event</th><th>Traffic class</th><th>Platform</th><th>Count</th></tr></thead><tbody id="traffic"></tbody></table></div>
+<h2>Historical unclassified referral clicks</h2><table><thead><tr><th>Source</th><th>Platform</th><th>Clicks</th></tr></thead><tbody id="legacy"></tbody></table>
 <script>
+const label={interaction:'Interaction signal',internal:'Internal test',crawler:'Recognizable crawler',unclassified:'Unclassified'};
+function render(data){
+  const traffic=data.traffic||[], sum=(event,classification)=>traffic.filter(r=>r.event===event&&r.classification===classification).reduce((n,r)=>n+r.total,0);
+  const cards=[['External page loads',sum('pageview','unclassified')],['Engaged tab sessions',sum('engaged','interaction')],['Interaction referral clicks',sum('referral','interaction')],['Internal page loads',sum('pageview','internal')],['Crawler page signals',sum('pageview','crawler')],['Confirmed email subscribers',data.active]];
+  const totals=document.querySelector('#totals');totals.replaceChildren();
+  for(const [name,n] of cards){const box=document.createElement('div'),title=document.createElement('small'),number=document.createElement('strong');title.textContent=name;number.textContent=n;box.append(title,number);totals.append(box)}
+  function table(id,rows){const root=document.querySelector(id);root.replaceChildren();for(const values of rows){const tr=root.insertRow();for(const value of values)tr.insertCell().textContent=value}}
+  table('#traffic',traffic.map(r=>[r.source,r.event,label[r.classification]||r.classification,r.company||'—',r.total]));
+  table('#legacy',(data.results||[]).map(r=>[r.source,r.company,r.clicks]));
+}
 document.querySelector('form').onsubmit=async event=>{
   event.preventDefault();
-  const input=document.querySelector('input'), key=input.value, message=document.querySelector('[role=status]'), rows=document.querySelector('tbody');
-  input.value='';rows.replaceChildren();message.textContent='Loading…';
+  const input=document.querySelector('input'), key=input.value, message=document.querySelector('[role=status]');
+  input.value='';document.querySelector('#totals').replaceChildren();document.querySelector('#traffic').replaceChildren();document.querySelector('#legacy').replaceChildren();message.textContent='Loading…';
   try {
     const res=await fetch('/api/board',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({action:'stats'})});
-    if(!res.ok) throw Error();
-    const data=await res.json();
-    message.textContent=data.active+' confirmed subscribers · '+data.results.reduce((n,r)=>n+r.clicks,0)+' clicks';
-    for(const r of data.results){
-      const tr=rows.insertRow();
-      for(const value of [r.source,r.company,r.clicks])tr.insertCell().textContent=value;
-    }
-  } catch {message.textContent='Check your stats key and database configuration.';}
+    if(!res.ok) throw Error();const data=await res.json();
+    if(data.analyticsVersion!==2)throw Error();
+    render(data);message.textContent='Report through '+data.through+'.';
+  } catch {message.textContent='Report unavailable. Check the stats key and database configuration.';}
 };
 </script></body></html>
