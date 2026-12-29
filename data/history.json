@@ -619,5 +619,74 @@
     "med": 170.0
    }
   }
+ },
+ {
+  "date": "2026-12-29",
+  "n": 741,
+  "by": {
+   "Mercor": 366,
+   "Micro1": 336,
+   "Terac": 39
+  },
+  "new": 1,
+  "med": 100,
+  "fields": {
+   "Healthcare": {
+    "n": 89,
+    "med": 110.0
+   },
+   "Legal": {
+    "n": 58,
+    "med": 150
+   },
+   "Science": {
+    "n": 47,
+    "med": 105
+   },
+   "Engineering": {
+    "n": 53,
+    "med": 100.0
+   },
+   "Other": {
+    "n": 33,
+    "med": 80.0
+   },
+   "Finance": {
+    "n": 50,
+    "med": 100
+   },
+   "Data": {
+    "n": 20,
+    "med": 97.5
+   },
+   "Business": {
+    "n": 65,
+    "med": 87.5
+   },
+   "Languages & Audio": {
+    "n": 94,
+    "med": 40.0
+   },
+   "Creative": {
+    "n": 35,
+    "med": 54
+   },
+   "Software": {
+    "n": 108,
+    "med": 120.0
+   },
+   "Video & Data Collection": {
+    "n": 19,
+    "med": 15
+   },
+   "Generalist": {
+    "n": 18,
+    "med": 45.0
+   },
+   "Military & Government": {
+    "n": 52,
+    "med": 170.0
+   }
+  }
  }
 ]
